@@ -1,0 +1,13 @@
+# docker-compose.yml - 集群编排配置文件
+version: '3.8'
+services:
+  controller:
+    build: ./controller
+    volumes:
+      - ./shared_data:/shared_data
+  detector:
+    build: ./detector
+    volumes:
+      - ./shared_data:/shared_data
+volumes:
+  shared_data:
