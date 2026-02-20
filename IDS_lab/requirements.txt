@@ -1,0 +1,29 @@
+Project_Root/
+├── data/
+│   ├── seeds/              # 原始攻击载荷库
+│   │   └── sqli_base.txt   # 存储最基础、未混淆的攻击向量
+│   └── variants/           # 对抗性变体存储地
+│       ├── payload_001.pcap# LLM 生成并封装后的流量包
+│       └── payload_001.json# 元数据：记录变异策略、LLM 推理过程及偏移量
+├── rules/
+│   ├── initial.rules       # 待强化的初始规则文件
+│   └── hardened.rules      # 经 LLM 迭代加固后的规则输出
+├── logs/                   # Suricata 运行时日志（反馈源）
+│   ├── eve.json            # 核心结构化反馈（含 payload_printable）
+│   └── suricata.log        # 引擎系统运行日志
+├── configs/
+│   └── suricata.yaml       # 裁剪后的轻量化配置文件（开启 EVE 载荷输出）
+├── src/
+│   ├── main.py             # 实验总控脚本：管理“生成-检测-加固”循环
+│   ├── detector/           # 检测引擎封装模块
+│   │   └── suricata_wrapper.py # 驱动 Suricata，解析 eve.json 反馈
+│   ├── generator/          # 对抗变体生成模块（红队逻辑）
+│   │   ├── prompt_builder.py   # 将规则与偏移量信息转化为 LLM Prompt
+│   │   ├── pcap_writer.py      # 利用 Scapy 将文本载荷封装为 PCAP
+│   │   └── variant_engine.py   # 调用 LLM API 生成对抗样本
+│   └── optimizer/          # 规则加固与优化模块（蓝队逻辑）
+│       └── rule_hardener.py    # 根据绕过样本与引擎分析报告重写规则
+├── results/                # 实验结果归档
+│   ├── eval_metrics.csv    # 统计数据：绕过率、检测率变化、性能开销
+│   └── rules_analysis.txt  # Suricata --engine-analysis 的诊断快照
+└── requirements.txt        # 项目依赖库（scapy, requests, pandas等）

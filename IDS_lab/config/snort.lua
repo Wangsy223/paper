@@ -5,5 +5,7 @@ ips = {
   mode = 'inline',
 }
 
+detection = {
+}
 -- Point to rules directory; Snort installation may expect absolute paths
 -- This is intentionally minimal; use your Snort-provided snort.lua for real runs.
