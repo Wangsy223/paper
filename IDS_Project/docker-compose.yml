@@ -1,13 +1,30 @@
-# docker-compose.yml - 集群编排配置文件
 version: '3.8'
+
 services:
+  # 自动化调度节点：负责调用 LLM API、Scapy 封装流量及解析日志 
   controller:
     build: ./controller
+    container_name: ids_controller
     volumes:
-      - ./shared_data:/shared_data
+      - ./shared_data:/app/shared_data  # 挂载共享卷 
+    environment:
+      - LLM_API_KEY=your_key_here      # 配置 LLM 访问密钥
+    depends_on:
+      - detector
+    networks:
+      - research_net
+
+  # Snort 3 检测节点：作为受控的隔离沙盒运行检测任务 
   detector:
     build: ./detector
+    container_name: snort_engine
     volumes:
-      - ./shared_data:/shared_data
-volumes:
-  shared_data:
+      - ./shared_data:/var/log/snort    # 接收流量包并输出 Trace 数据 
+    tty: true
+    stdin_open: true
+    networks:
+      - research_net
+
+networks:
+  research_net:
+    driver: bridge
