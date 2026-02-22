@@ -1,0 +1,52 @@
+%YAML 1.1
+---
+
+# 1. 核心运行配置
+# --------------------------------------------------------------------------
+suricata-version: 7.0
+runmode: single                # 单线程模式，最适合 Python 脚本顺序处理 PCAP
+max-pending-packets: 1024
+
+# 2. 日志与反馈系统 (SuricataWrapper 的数据来源)
+# --------------------------------------------------------------------------
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: eve.json        # 确保与 Wrapper 中的 self.eve_path 一致
+      types:
+        - alert:
+            payload: yes             # 核心：必须记录 Base64 载荷
+            payload-printable: yes   # 核心：必须记录可读载荷，直接喂给 LLM
+            packet: yes              # 可选：记录完整包数据
+            http: yes                # 记录详细 HTTP 元数据
+        - flow:
+            enabled: yes             # 用于分析流状态
+
+# 3. 协议解析配置 (支持位级分析的关键)
+# --------------------------------------------------------------------------
+app-layer:
+  protocols:
+    http:
+      enabled: yes
+      libhtp:
+        default-config:
+          personality: IDS
+          request-body-limit: 1mb
+          response-body-limit: 1mb
+
+# 4. 规则配置
+# --------------------------------------------------------------------------
+default-rule-path: ../rules    # 指向您的 rules 目录
+rule-files:
+  - initial.rules              # 默认加载的初始规则
+
+# 5. 引擎内部设置
+# --------------------------------------------------------------------------
+# 限制内存开销，防止在弱硬件环境下实验时内存溢出
+magic-file: /usr/share/file/misc/magic.mgc
+
+# 禁用冗余功能
+profiling:
+  rules:
+    enabled: no

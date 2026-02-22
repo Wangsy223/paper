@@ -1,0 +1,4 @@
+.env
+logs/
+src/__pycache__/
+*.pcap
