@@ -7,6 +7,10 @@ suricata-version: 7.0
 runmode: single                # 单线程模式，最适合 Python 脚本顺序处理 PCAP
 max-pending-packets: 1024
 
+classification-file: ./configs/classification.config
+reference-config-file: ./configs/reference.config
+threshold-file: ./configs/threshold.config
+
 # 2. 日志与反馈系统 (SuricataWrapper 的数据来源)
 # --------------------------------------------------------------------------
 outputs:
@@ -19,9 +23,10 @@ outputs:
             payload: yes             # 核心：必须记录 Base64 载荷
             payload-printable: yes   # 核心：必须记录可读载荷，直接喂给 LLM
             packet: yes              # 可选：记录完整包数据
-            http: yes                # 记录详细 HTTP 元数据
+          # http: yes                # 记录详细 HTTP 元数据
         - flow:
             enabled: yes             # 用于分析流状态
+            payload-printable: yes   # 核心：即使不报警，也要记录流载荷以便回溯
 
 # 3. 协议解析配置 (支持位级分析的关键)
 # --------------------------------------------------------------------------

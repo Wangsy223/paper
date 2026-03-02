@@ -1,0 +1,2 @@
+# initial.rules - placeholder; will be overwritten by defender.generate_rule()
+alert tcp any any -> any any (msg:"LLM_TEST_SQLI_DETECTED"; content:"SELECT"; sid:1000001; rev:1;)
