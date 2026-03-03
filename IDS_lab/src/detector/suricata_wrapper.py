@@ -19,16 +19,18 @@ class SuricataWrapper:
         # 确保日志目录存在
         os.makedirs(self.log_dir, exist_ok=True)
 
-    def run_detection(self, pcap_path: str, rules_path: str) -> Dict[str, Any]:
+    def run_detection(self, pcap_path: str, rules_path: str, anchor_port: Optional[int] = None) -> Dict[str, Any]:
         """
-        执行一次自动化检测流程，支持漏报载荷自动回溯
+        执行一次自动化检测流程，支持特征锚定过滤与漏报无损回溯
+        :param pcap_path: 待检测流量包路径
+        :param rules_path: 动态生成的规则文件路径
+        :param anchor_port: [核心改进] 攻击流量的锚定端口（源端口），用于排除背景噪声
         """
-        # 1. 实验前置：清理旧日志，确保本次实验数据的原子性
+        # 1. 实验前置：清理旧日志
         if os.path.exists(self.eve_path):
             os.remove(self.eve_path)
 
         # 2. 构造指令
-        # 使用绝对路径以防 Suricata 找不到文件
         abs_pcap = os.path.abspath(pcap_path)
         abs_rules = os.path.abspath(rules_path)
 
@@ -49,8 +51,8 @@ class SuricataWrapper:
                 logging.error(f"Suricata 运行异常: {process.stderr}")
                 return {"status": "error", "reason": "engine_execution_failed"}
 
-            # 3. 解析反馈逻辑：包含告警解析与漏报回溯
-            return self._parse_eve_log()
+            # 3. 解析反馈：传入锚定端口进行精准过滤
+            return self._parse_eve_log(anchor_port)
 
         except subprocess.TimeoutExpired:
             logging.error("Suricata 检测超时")
@@ -59,13 +61,16 @@ class SuricataWrapper:
             logging.error(f"Wrapper 发生未知错误: {str(e)}")
             return {"status": "error", "reason": str(e)}
 
-    def _parse_eve_log(self) -> Dict[str, Any]:
+    def _parse_eve_log(self, anchor_port: Optional[int]) -> Dict[str, Any]:
+        """
+        解析 eve.json，实现特征锚定过滤逻辑
+        """
         results = {
             "status": "success",
             "alert_triggered": False,
             "alerts": [],
             "payload_printable": [],
-            "payload_raw": [],        # 新增：存储原始 Base64 数据
+            "payload_raw": [],        # 存储原始 Base64 数据
             "flow_id": None,
             "feedback_type": None
         }
@@ -73,13 +78,24 @@ class SuricataWrapper:
         if not os.path.exists(self.eve_path):
             return results
 
-        all_events = []
+        # 预存所有属于“目标流”的事件，过滤良性流量干扰
+        target_events = []
+        
         with open(self.eve_path, 'r') as f:
             for line in f:
                 try:
                     event = json.loads(line)
-                    all_events.append(event)
                     
+                    # 如果指定了端口，则仅保留与该端口相关的事件（源端口或目的端口匹配）
+                    if anchor_port:
+                        event_src_port = event.get("src_port")
+                        event_dst_port = event.get("dest_port")
+                        if anchor_port not in (event_src_port, event_dst_port):
+                            continue # 跳过非锚定流量
+                    
+                    target_events.append(event)
+                    
+                    # 捕获锚定流中的告警事件
                     if event.get("event_type") == "alert":
                         results["alert_triggered"] = True
                         results["feedback_type"] = "alert"
@@ -87,20 +103,18 @@ class SuricataWrapper:
                             "signature": event["alert"].get("signature"),
                             "sid": event["alert"].get("signature_id")
                         })
-                        
-                        # 同时提取两种形态的载荷
                         self._append_payloads(results, event)
                     
                     if not results["flow_id"]:
                         results["flow_id"] = event.get("flow_id")
+                        
                 except json.JSONDecodeError:
                     continue
 
-        # 如果未触发告警，回溯提取原始流数据
-        if not results["alert_triggered"] and all_events:
+        # [漏报回溯] 如果在锚定流中未触发告警，执行“打捞”逻辑
+        if not results["alert_triggered"] and target_events:
             results["feedback_type"] = "missed_flow"
-            # 这里的回溯现在会返回一个包含 raw 和 printable 的字典
-            missed_data = self._backtrack_missed_payload(all_events)
+            missed_data = self._backtrack_missed_payload(target_events)
             if missed_data:
                 results["payload_printable"].append(missed_data["printable"])
                 results["payload_raw"].append(missed_data["raw"])
@@ -108,9 +122,9 @@ class SuricataWrapper:
         return results
 
     def _append_payloads(self, results: Dict, event: Dict):
-        """辅助方法：提取并去重存储载荷"""
+        """提取并去重存储载荷（包含 Raw 与 Printable 两种形态）"""
         p_print = event.get("payload_printable")
-        p_raw = event.get("payload") # Suricata 默认输出的 Base64 字段
+        p_raw = event.get("payload") 
         
         if p_print and p_print not in results["payload_printable"]:
             results["payload_printable"].append(p_print)
@@ -118,19 +132,19 @@ class SuricataWrapper:
             results["payload_raw"].append(p_raw)
 
     def _backtrack_missed_payload(self, events: List[Dict]) -> Optional[Dict[str, str]]:
-        """回溯提取：确保提取原始 Base64 载荷以应对编码绕过"""
+        """从过滤后的目标流中提取原始载荷，应对信息损耗与编码绕过"""
+        # 逆序回溯，优先获取最新的流状态
         for event in reversed(events):
             e_type = event.get("event_type")
-            
-            # 无论 http 还是 flow，都尝试获取原始 payload (Base64)
             p_raw = event.get("payload")
             p_print = event.get("payload_printable")
             
-            # 如果是 HTTP 事件，可以补充 URI 等信息到 printable 中
+            # HTTP 协议特征补充
             if e_type == "http" and not p_print:
                 uri = event.get("http", {}).get("http_uri")
                 p_print = f"HTTP_URI: {uri}"
             
+            # 只要有原始载荷（Base64），就视为有效回溯
             if p_raw:
                 return {
                     "raw": p_raw,
