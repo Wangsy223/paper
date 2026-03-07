@@ -1,5 +1,5 @@
 import os
-from llm_client import LLMClient
+from src.llm_client import LLMClient
 
 # 建议在终端执行 export DEEPSEEK_API_KEY='你的KEY'
 
