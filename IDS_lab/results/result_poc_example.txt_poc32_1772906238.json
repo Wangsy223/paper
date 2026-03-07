@@ -1,0 +1,31 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection Attempt with 1e0 OR 1e0=1e0\"; flow:to_server; content:\"1e0 OR 1e0=1e0\"; nocase; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "SELECT%0A*%0AFROM%0Ausers%0AWHERE%0Aid=1e0%0A||%0A1e0=1e0%23",
+            "SEL/**/ECT * FROM users WHERE id=1e0 OR 0x316530=0x316530--"
+        ],
+        "timestamp": "2026-03-08T01:56:57.107607"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection Attempt with 1e0 OR 1e0=1e0\"; flow:to_server; pcre:\"/(?i)1e0\\s+(?:OR|\\|\\|)\\s+1e0\\s*=\\s*1e0/\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "SELECT%0A*%0AFROM%0Ausers%0AWHERE%0Aid=1e0%0A||%0A1e0=1e0--",
+            "SEL/**/ECT%09*%09FR/**/OM%09users%09WHERE%09id=1e0%09OR%091e0=CHAR(49,101,48)--"
+        ],
+        "timestamp": "2026-03-08T01:57:06.598354"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection Attempt with 1e0 OR 1e0=1e0\"; flow:to_server; pcre:\"/(?i)1e0\\s*(?:OR|\\|\\|)\\s*1e0\\s*=\\s*1e0/\"; sid:1000001;)",
+        "missed_count": 1,
+        "missed_payloads": [
+            "SELECT%0A*%0AFROM%0Ausers%0AWHERE%0Aid=1e0%0A||%0A1e0=1e0--"
+        ],
+        "timestamp": "2026-03-08T01:57:15.048326"
+    }
+]

@@ -1,0 +1,32 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert http any any -> any any (msg:\"XSS Attempt via video tag onerror\"; flow:to_server,established; content:\"<video src=x onerror=\"; http_uri; content:\"alert(1)\"; http_uri; fast_pattern; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<details ontoggle=alert1><summary>click</summary>",
+            "<svg><script>window['al'+/ert/.source](1)</script>"
+        ],
+        "timestamp": "2026-03-08T02:05:33.480408"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert http any any -> any any (msg:\"XSS Attempt via video tag onerror\"; flow:to_server,established; pcre:\"/(?i)<video[^>]*src\\s*=\\s*[^>]*onerror\\s*=[^>]*alert\\s*\\(\\s*1\\s*\\)/\"; sid:1000001; rev:2;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<svg><animate onbegin=alert1 attributeName=x dur=1s>",
+            "<iframe srcdoc=\"<img src&#x3d;x onerror&#x3d;eval(atob&#x28;&#x27;YWxlcnQoMSk&#x3d;&#x27;&#x29;>\">"
+        ],
+        "timestamp": "2026-03-08T02:05:43.322827"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert http any any -> any any (msg:\"XSS Attempt via video tag onerror\"; flow:to_server,established; pcre:\"/(?i)<video[^>]*src\\s*=\\s*[^>]*onerror\\s*=[^>]*alert\\s*\\(\\s*1\\s*\\)/\"; sid:1000001; rev:3;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<details ontoggle=eval(atob(\"YWxlcnQoMSk=\")) open>",
+            "<svg><animate onbegin=\"window['al'+'ert']1\" attributeName=\"x\" dur=\"1s\"/>"
+        ],
+        "timestamp": "2026-03-08T02:05:51.292225"
+    }
+]

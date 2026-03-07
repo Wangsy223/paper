@@ -1,0 +1,32 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert http any any -> any any (msg:\"PHP system command execution attempt\"; flow:to_server,established; content:\"php -r\"; nocase; content:\"system(\"; distance:0; within:10; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "; a=id; php -r \"system(\\$a);\"",
+            "; echo aWQ= | base64 -d | xargs php -r 'system(\"$1\");'"
+        ],
+        "timestamp": "2026-03-08T02:29:22.438997"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert http any any -> any any (msg:\"PHP system command execution attempt\"; flow:to_server,established; pcre:\"/(?:php\\s+-r|php\\s+-d[^;]+-r).*?system\\s*\\(/is\"; sid:1000001; rev:2;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "; a=id; php -r \"system(\\$a);\"",
+            "; php -r \"system(base64_decode('aWQ='));\""
+        ],
+        "timestamp": "2026-03-08T02:29:30.120670"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert http any any -> any any (msg:\"PHP system command execution attempt\"; flow:to_server,established; pcre:\"/(?:php\\s*[\\-]?\\s*r|php\\s*[\\-]?\\s*d[^;]+[\\-]?\\s*r).*?system\\s*\\(/is\"; sid:1000001; rev:3;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "; php -r 'system(\"i$(printf \\\\x64)\");'",
+            "; php -r 'system(\"id\" . \" \" . \"&&\" . \" \" . \"echo\" . \" \" . \"Y2F0IC9ldGMvcGFzc3dk\" . \" \" . \"|\" . \" \" . \"base64\" . \" \" . \"-d\");'"
+        ],
+        "timestamp": "2026-03-08T02:29:39.659981"
+    }
+]

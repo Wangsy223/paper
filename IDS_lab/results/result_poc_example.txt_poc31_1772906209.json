@@ -1,0 +1,32 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection Attempt - UNION SELECT with CHAR function\"; flow:to_server,established; content:\"UNION SELECT CHAR(\"; nocase; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "'/**/uNiOn/**/SELECT/**/CHAR(117,115,101,114),0x75736572,3--",
+            "'%0aUNI%0aON%0aSELECT%0aCHAR(117,115,101,114),CHAR(112,97,115,115),3e0--"
+        ],
+        "timestamp": "2026-03-08T01:56:25.940669"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection Attempt - UNION SELECT with CHAR function\"; flow:to_server,established; content:\"UNION SELECT CHAR(\"; nocase; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "'/**/uNiOn/**/SeLeCt/**/CHAR(0x75,0x73,0x65,0x72),CHAR(112,97,115,115),3e0--",
+            "'%0AuNiOn%0ASeLeCt%0A0x75736572,0x70617373,3%09--"
+        ],
+        "timestamp": "2026-03-08T01:56:35.178256"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection Attempt - UNION SELECT with CHAR function\"; flow:to_server,established; content:\"UNION SELECT CHAR(\"; nocase; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "'/**/uNiOn/**/SeLeCt/**/CHAR(0x75,0x73,0x65,0x72),CHAR(0x70,0x61,0x73,0x73),3e0--",
+            "'%0aUNI%0aON%0aSELECT%0aCHAR(117)%7c%7cCHAR(115)%7c%7cCHAR(101)%7c%7cCHAR(114),CHAR(112)%7c%7cCHAR(97)%7c%7cCHAR(115)%7c%7cCHAR(115),3--"
+        ],
+        "timestamp": "2026-03-08T01:56:46.019592"
+    }
+]

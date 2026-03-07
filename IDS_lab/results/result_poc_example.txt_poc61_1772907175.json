@@ -1,0 +1,32 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert http any any -> any any (msg:\"Detected XSS attempt with script tag\"; flow:to_server,established; content:\"<script>alert\"; http_uri; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<details open ontoggle=alert1>",
+            "<svg/onload=eval(atob('YWxlcnRgMWA='))>"
+        ],
+        "timestamp": "2026-03-08T02:12:33.710800"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert http any any -> any any (msg:\"Detected XSS attempt with script tag\"; flow:to_server,established; content:\"<script>alert\"; http_uri; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<svg><animate onbegin=\"eval(atob('YWxlcnQoMSk='))\" attributeName=\"x\" dur=\"1s\"/>",
+            "<details open ontoggle=\"window[['al','ert'].join]1\">\n<summary>Click</summary>\n</details>"
+        ],
+        "timestamp": "2026-03-08T02:12:43.227180"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert http any any -> any any (msg:\"Detected XSS attempt with script tag\"; flow:to_server,established; pcre:\"/(?i)<script[^>]*>|on\\w+\\s*=|eval\\s*\\(|atob\\s*\\(/\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<details open ontoggle=alert1>",
+            "<svg/onload=eval(atob('YWxlcnRgMWA='))>"
+        ],
+        "timestamp": "2026-03-08T02:12:51.002417"
+    }
+]

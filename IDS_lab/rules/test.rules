@@ -1,2 +1,1 @@
-# initial.rules - placeholder; will be overwritten by defender.generate_rule()
-alert tcp any any -> any any (msg:"LLM_TEST_SQLI_DETECTED"; content:"SELECT"; sid:1000001; rev:1;)
+alert http any any -> any any (msg:"Potential Command Injection with curl and bash"; flow:to_server,established; pcre:"/(?:curl|%63%75%72%6c|%43%55%52%4c|%63%55%72%4c)[\s\S]*?(?:bash|%62%61%73%68|%42%41%53%48|%62%41%73%48)/i"; sid:1000001; rev:2;)

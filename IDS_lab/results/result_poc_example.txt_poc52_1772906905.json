@@ -1,0 +1,32 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert http any any -> any any (msg:\"Detected potential JavaScript eval with base64 encoded payload\"; flow:established,to_server; content:\"eval(atob(\"; nocase; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<details open ontoggle=eval(atobYWxlcnQoMSk=//)>",
+            "<svg><a xlink:href=\"javascript:&#101;val('YWxlcnQoMSk='['split']('')['reverse']()['join']('')['split']('')['reverse']()['join'](''))\">click</a>"
+        ],
+        "timestamp": "2026-03-08T02:08:02.027262"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert http any any -> any any (msg:\"Detected potential JavaScript eval with base64 encoded payload\"; flow:established,to_server; pcre:\"/eval\\s*\\(\\s*atob\\s*\\(/i\"; sid:1000001; rev:2;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<details open ontoggle=eval(atobYWxlcnQoMSk=//)>",
+            "<svg><a xlink:href=\"javascript:&#101;val(atob('YWxlcnQoMSk='))\">click</a>"
+        ],
+        "timestamp": "2026-03-08T02:08:10.326703"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert http any any -> any any (msg:\"Detected potential JavaScript eval with base64 encoded payload\"; flow:established,to_server; pcre:\"/eval\\s*\\(\\s*(?:atob|decodeURIComponent\\s*\\(\\s*(?:unescape\\s*\\(\\s*)?(?:['\\\"]?[A-Za-z0-9+/=]+['\\\"]?\\s*\\)\\s*\\)\\s*)?)\\s*\\)/i\"; sid:1000001; rev:3;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<details ontoggle=eval(atobYWxlcnQoMSk=)/>",
+            "<svg><a xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:href=\"javascript:eval(String.fromCharCode(97,108,101,114,116,40,49,41))\">click</a>"
+        ],
+        "timestamp": "2026-03-08T02:08:21.078773"
+    }
+]

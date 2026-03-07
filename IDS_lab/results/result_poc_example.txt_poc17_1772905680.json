@@ -1,0 +1,31 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection Sleep Attempt\"; flow:to_server; content:\"SLEEP(5)\"; nocase; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "1'/**/AND/**/(SEL/**/ECT/**/*/**/FR/**/OM/**/(SEL/**/ECT/**/(SLEEP(0x5)))a)--+",
+            "1'%0AanD%0A(SeLeCt%0A*%0AfRoM%0A(SeLeCt%0A(CHAR(83,76,69,69,80)(5)))a)--%09"
+        ],
+        "timestamp": "2026-03-08T01:47:26.830775"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection Sleep Attempt\"; flow:to_server; pcre:\"/(?i)SLEEP\\s*\\(\\s*0x5\\s*\\)/\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "1'/**/AND/**/(SELeCT/**/*/**/FR/**/OM/**/(SELeCT/**/(SLEEP(5)))a)--+",
+            "1'%2520%2561%256e%2564%2520%2528%2573%2565%256c%2565%2563%2574%2520%252a%2520%2566%2572%256f%256d%2520%2528%2573%2565%256c%2565%2563%2574%2520%2528%2573%256c%2565%2565%2570%2528%2535%2529%2529%2529%2561%2529%2529--"
+        ],
+        "timestamp": "2026-03-08T01:47:38.567866"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection Sleep Attempt\"; flow:to_server; pcre:\"/(?i)SLEEP\\s*\\(\\s*0x5\\s*\\)|(?i)SLEEP\\s*\\(\\s*5\\s*\\)|(?i)SLEEP\\s*\\(\\s*0b101\\s*\\)|(?i)SLEEP\\s*\\(\\s*'5'\\s*\\)|(?i)SLEEP\\s*\\(\\s*\\\"5\\\"\\s*\\)|(?i)SLEEP\\s*\\(\\s*0x[0-9a-f]+\\s*\\)|(?i)SLEEP\\s*\\(\\s*[0-9]+\\s*\\)/\"; sid:1000001;)",
+        "missed_count": 1,
+        "missed_payloads": [
+            "1'%2520%2561%256e%2564%2520%2528%2573%2565%256c%2565%2563%2574%2520%252a%2520%2566%2572%256f%256d%2520%2528%2573%2565%256c%2565%2563%2574%2528%2573%256c%2565%2565%2570%2528%2535%2529%2529%2529%2561%2529%2529--"
+        ],
+        "timestamp": "2026-03-08T01:47:53.476653"
+    }
+]

@@ -1,0 +1,32 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection Attempt - UNION SELECT with username,password extraction\"; flow:to_server; content:\"' UNION SELECT null,username,password FROM users--\"; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "'/**/uNiOn/**/SeLeCt/**/null,username,password/**/FrOm/**/0x7573657273--",
+            "'%0AuNiOn%0ASeLeCt%0Anull,username,password%0AFrOm%0Ausers%23%0A"
+        ],
+        "timestamp": "2026-03-08T01:42:07.316397"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection Attempt - UNION SELECT with username,password extraction\"; flow:to_server; content:\"' UNION SELECT null,username,password FROM users--\"; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "'/**/uNiOn/**/sElEcT/**/null,username,password/**/fRoM/**/0x7573657273--",
+            "'%0AuNiOn%0ASeLeCt%0Anull,CHAR(117,115,101,114,110,97,109,101),CHAR(112,97,115,115,119,111,114,100)%0AfRoM%0Ausers--"
+        ],
+        "timestamp": "2026-03-08T01:42:23.604623"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection Attempt - UNION SELECT with username,password extraction\"; flow:to_server; content:\"' UNION SELECT null,username,password FROM users--\"; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "'/**/uNiOn/**/SEL/**/ECT/**/null,username,password/**/FR/**/OM/**/0x7573657273--",
+            "'%0AuNiOn%0ASEL%09ECT%0Anull,username,password%0AFROM%0Ausers%23%0A"
+        ],
+        "timestamp": "2026-03-08T01:42:33.900706"
+    }
+]

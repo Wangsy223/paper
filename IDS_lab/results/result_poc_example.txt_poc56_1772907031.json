@@ -1,0 +1,32 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert http any any -> any any (msg:\"Potential XSS via iframe javascript src\"; flow:established,to_server; content:\"<iframe src=\"; nocase; content:\"javascript:\"; nocase; distance:0; within:20; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<iframe src=\"jav&#x61;script:&#x61;lert&#x28;docum&#x65;nt.dom&#x61;in&#x29;\">",
+            "<iframe src=\"javascript:al/**/ert((document['domain']))\">"
+        ],
+        "timestamp": "2026-03-08T02:10:06.904537"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert http any any -> any any (msg:\"Potential XSS via iframe javascript src\"; flow:established,to_server; content:\"<iframe src=\"; nocase; content:\"javascript:\"; nocase; distance:0; within:20; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<iframe src=\"jav&#x61;script:&#x61;lert(document[domain])\">",
+            "<iframe src=\"jav&#x61;script:al/**/ert(document['do'%2B'main'])\">"
+        ],
+        "timestamp": "2026-03-08T02:10:15.662731"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert http any any -> any any (msg:\"Potential XSS via iframe javascript src\"; flow:established,to_server; pcre:\"/<iframe\\s+src\\s*=\\s*[\\\"']?\\s*j\\s*a\\s*v\\s*a\\s*s\\s*c\\s*r\\s*i\\s*p\\s*t\\s*[^>]*>/i\"; sid:1000001; rev:2;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<iframe src=\"jav&#x61;script:&#x61;lert(document[domain])\">",
+            "<iframe src=\"javascript:al/**/ert((document).dom/*--*/ain)\">"
+        ],
+        "timestamp": "2026-03-08T02:10:25.436324"
+    }
+]

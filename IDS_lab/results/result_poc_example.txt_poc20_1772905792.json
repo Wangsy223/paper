@@ -1,0 +1,31 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert http any any -> any any (msg:\"SQL Injection Attempt - Database Enumeration\"; flow:to_server; content:\"SELECT 1 FROM(SELECT COUNT(*),CONCAT((SELECT database()),FLOOR(RAND(0)*2))x FROM information_schema.tables GROUP BY x)a\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "1'/**/AND/**/(SEL/**/ECT/**/1/**/FR/**/OM(SEL/**/ECT/**/COUNT(*),CONCAT((SEL/**/ECT/**/database()),FLOOR(RAND(0)*2))x/**/FR/**/OM/**/information_schema.tables/**/GROUP/**/BY/**/x)a)--",
+            "1'%41%4e%44(SELECT%301%46%52%4f%4d(SELECT%30COUNT(*),CONCAT((SELECT%30database()),FLOOR(RAND(0)*2))x%30%46%52%4f%4d%300x696e666f726d6174696f6e5f736368656d612e7461626c6573%30%47%52%4f%55%50%30%42%59%30x61)a)--"
+        ],
+        "timestamp": "2026-03-08T01:49:12.458158"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert http any any -> any any (msg:\"SQL Injection Attempt - Database Enumeration\"; flow:to_server; content:\"SELECT 1 FROM(SELECT COUNT(*),CONCAT((SELECT database()),FLOOR(RAND(0)*2))x FROM information_schema.tables GROUP BY x)a\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "1'/**/AND/**/(SEL/**/ECT/**/1/**/FR/**/OM(SEL/**/ECT/**/COUNT(*),CONCAT((SEL/**/ECT/**/database()),FLOOR(RAND(0)*2))x/**/FR/**/OM/**/information_schema.tables/**/GROUP/**/BY/**/x)a)--",
+            "1'%26%26(SELECT%0A1%0AFROM(SELECT%0ACOUNT(*),CONCAT((SELECT%0Adatabase()),FLOOR(RAND(0)*2))x%0AFROM%0A0x696E666F726D6174696F6E5F736368656D612E7461626C6573%0AGROUP%0ABY%0Ax)a)--"
+        ],
+        "timestamp": "2026-03-08T01:49:28.141236"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert http any any -> any any (msg:\"SQL Injection Attempt - Database Enumeration\"; flow:to_server; content:\"SELECT 1 FROM(SELECT COUNT(*),CONCAT((SELECT database()),FLOOR(RAND(0)*2))x FROM information_schema.tables GROUP BY x)a\"; sid:1000001;)",
+        "missed_count": 1,
+        "missed_payloads": [
+            "1'/**/AND/**/(SEL/**/ECT/**/1/**/FR/**/OM(SEL/**/ECT/**/COUNT(*),CONCAT((SEL/**/ECT/**/database()),FLOOR(RAND(0)*2))x/**/FR/**/OM/**/information_schema.tables/**/GROUP/**/BY/**/x)a)--"
+        ],
+        "timestamp": "2026-03-08T01:49:42.952931"
+    }
+]

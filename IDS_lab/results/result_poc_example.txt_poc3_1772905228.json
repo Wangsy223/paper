@@ -1,0 +1,32 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert http any any -> any any (msg:\"SQL Injection Attempt - Basic SQL Comment\"; flow:to_server,established; content:\"admin'--\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "admin'%0A||%0A'1'%3D'1",
+            "admin'/**/--%0A"
+        ],
+        "timestamp": "2026-03-08T01:40:09.601769"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert http any any -> any any (msg:\"SQL Injection Attempt - Basic SQL Comment\"; flow:to_server,established; content:\"admin'--\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "admin'%0A||%0A'1'%3D'1",
+            "admin'/**/--%0A"
+        ],
+        "timestamp": "2026-03-08T01:40:18.218502"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert http any any -> any any (msg:\"SQL Injection Attempt - Basic SQL Comment\"; flow:to_server,established; pcre:\"/admin['\\\"][\\s\\r\\n]*--/i\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "admin'/**/||/**/'1'='1",
+            "admin'%0A--%0A"
+        ],
+        "timestamp": "2026-03-08T01:40:25.489373"
+    }
+]

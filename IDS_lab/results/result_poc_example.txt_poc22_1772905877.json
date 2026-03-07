@@ -1,0 +1,32 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection attempt with DROP TABLE\"; flow:to_server; content:\"DROP TABLE\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "1'/**/;/**/DrOp/**/TaBlE/**/0x7573657273--",
+            "1'%0A;%0ADROP%0ATABLE%0Ausers--"
+        ],
+        "timestamp": "2026-03-08T01:50:59.584573"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection attempt with DROP TABLE\"; flow:to_server; content:\"DROP TABLE\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "1'%0a;%0aDrOp%0a/**/TaBlE%0a0x7573657273--%20",
+            "1'%0a||%0a(Dr/**/Op%0aTaBlE%0aCHAR(117,115,101,114,115))--+"
+        ],
+        "timestamp": "2026-03-08T01:51:07.374500"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection attempt with DROP TABLE\"; flow:to_server; pcre:\"/DROP\\s+TABLE/i\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "1';DROP/**/TABLE/**/0x7573657273--",
+            "1'%0aDrOp%0aTaBlE%0ausers%23"
+        ],
+        "timestamp": "2026-03-08T01:51:14.379460"
+    }
+]

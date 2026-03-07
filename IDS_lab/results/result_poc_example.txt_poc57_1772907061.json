@@ -1,0 +1,32 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert http any any -> any any (msg:\"Potential XSS Attempt with Unicode Escape\"; flow:to_server,established; content:\"<img src=x onerror=\"; content:\"\\u0061lert\"; within:50; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<details open ontoggle=alert1>",
+            "<svg><script>eval(atob('YWxlcnQoZG9jdW1lbnQuZG9tYWluKQ=='))</script>"
+        ],
+        "timestamp": "2026-03-08T02:10:38.285656"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert http any any -> any any (msg:\"Potential XSS Attempt with Unicode Escape\"; flow:to_server,established; pcre:\"/(?i)<img[^>]*src[^>]*onerror\\s*=|<\\w+[^>]*ontoggle\\s*=/\"; sid:1000001; rev:2;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<details open ontoggle=eval(atob(\"YWxlcnQoMSk=\"))>",
+            "<svg><script>alert1</script>"
+        ],
+        "timestamp": "2026-03-08T02:10:46.276913"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert http any any -> any any (msg:\"Potential XSS Attempt with Unicode Escape\"; flow:to_server,established; pcre:\"/(?i)<img[^>]*src[^>]*onerror\\s*=|<\\w+[^>]*ontoggle\\s*=/\"; sid:1000001; rev:2;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<details open ontoggle=\"al/**/ert1\">",
+            "<svg><animate onbegin=\"eval(atob('YWxlcnQoMSk='))\" attributeName=\"x\" dur=\"1s\"/>"
+        ],
+        "timestamp": "2026-03-08T02:10:57.743526"
+    }
+]

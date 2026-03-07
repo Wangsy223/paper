@@ -1,0 +1,32 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert http any any -> any any (msg:\"XSS attempt via SVG script tag\"; flow:established,to_server; content:\"<svg><script>alert(1)</script></svg>\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<svg><script>al/**/ert(1)</script></svg>",
+            "<svg/onload=eval(atob('YWxlcnQoMSk='))>"
+        ],
+        "timestamp": "2026-03-08T02:02:46.627338"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert http any any -> any any (msg:\"XSS attempt via SVG script tag\"; flow:established,to_server; content:\"<svg><script>alert(1)</script></svg>\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<svg><script>eval(atob('YWxlcnQoMSk='))</script></svg>",
+            "<svg/onload=\"window['al'%2B'ert']1\">"
+        ],
+        "timestamp": "2026-03-08T02:02:54.744164"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert http any any -> any any (msg:\"XSS attempt via SVG script tag\"; flow:established,to_server; pcre:\"/<svg[^>]*>\\s*<script[^>]*>.*?eval\\s*\\(\\s*atob\\s*\\(\\s*['\\\"]?[A-Za-z0-9+\\/]+=*['\\\"]?\\s*\\)\\s*\\).*?<\\/script>\\s*<\\/svg>/i\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<svg><animate onbegin=alert1 attributeName=x dur=1s>",
+            "<svg><script>eval(atob('YWxlcnQoMSk='))</script></svg>"
+        ],
+        "timestamp": "2026-03-08T02:03:04.638275"
+    }
+]

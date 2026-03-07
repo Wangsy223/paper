@@ -1,0 +1,31 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection Attempt - Basic Tautology\"; flow:to_server; content:\"1' AND 1=1--\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "1'/**/AND/**/1=1e0--+",
+            "1'%0AAnD%0A1=CHAR(49)--%20"
+        ],
+        "timestamp": "2026-03-08T01:44:31.536576"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection Attempt - Basic Tautology\"; flow:to_server; content:\"1' AND 1=1--\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "1'/**/AND/**/1=1e0--+",
+            "1'%0AAnD%0A1=CHAR(49)--%20"
+        ],
+        "timestamp": "2026-03-08T01:44:39.693374"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection Attempt - Basic Tautology\"; flow:to_server; pcre:\"/1'[\\s\\/\\*]*AND[\\s\\/\\*]*1[\\s\\/\\*]*=[\\s\\/\\*]*1[\\s\\/\\*]*e?0?[\\s\\/\\*]*--[\\s\\+]*/i\"; sid:1000001;)",
+        "missed_count": 1,
+        "missed_payloads": [
+            "1'%0A%41%4e%44%0a'1'=CHAR(49)--%20"
+        ],
+        "timestamp": "2026-03-08T01:44:48.298889"
+    }
+]

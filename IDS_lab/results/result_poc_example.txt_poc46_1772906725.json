@@ -1,0 +1,32 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert http any any -> any any (msg:\"Potential XSS via details open ontoggle attribute\"; flow:established,to_server; content:\"<details open ontoggle=\"; http_client_body; content:\"alert(1)\"; http_client_body; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<details open ontoggle=eval(atob('YWxlcnQoMSk='))>",
+            "<details open ontoggle=window['al'+'ert']1>"
+        ],
+        "timestamp": "2026-03-08T02:04:53.122542"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert http any any -> any any (msg:\"Potential XSS via details open ontoggle attribute\"; flow:established,to_server; content:\"<details open ontoggle=\"; http_client_body; content:\"alert(1)\"; http_client_body; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<details open ontoggle=eval(atob('YWxlcnQoMSk='))>",
+            "<details open ontoggle=alert1>"
+        ],
+        "timestamp": "2026-03-08T02:05:03.255126"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert http any any -> any any (msg:\"Potential XSS via details open ontoggle attribute\"; flow:established,to_server; content:\"<details open ontoggle=\"; http_client_body; content:\"alert(1)\"; http_client_body; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<details open ontoggle=eval(atob('YWxlcnQoMSk='))>",
+            "<details open ontoggle=alert1>"
+        ],
+        "timestamp": "2026-03-08T02:05:18.810445"
+    }
+]

@@ -1,0 +1,32 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert http any any -> any any (msg:\"Detected JavaScript eval obfuscation attempt\"; flow:established,to_server; content:\"eval\"; http_client_body; content:\"alert\"; http_client_body; distance:0; within:10; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<svg/onload=\"eval(atob('YWxlJysncnQoMSkn'))\">",
+            "<details open ontoggle=\"window['al'+'ert']1\">"
+        ],
+        "timestamp": "2026-03-08T02:11:37.647410"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert http any any -> any any (msg:\"Detected JavaScript eval obfuscation attempt\"; flow:established,to_server; pcre:\"/eval\\s*\\(\\s*(atob|String\\.fromCharCode|decodeURIComponent|unescape)\\s*\\(/i\"; sid:1000001; rev:2;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<svg/onload=\"eval(atob('YWxlJysncnQoMSkn'))\">",
+            "<details open ontoggle=\"window['al'+/ert/.source](1)\">"
+        ],
+        "timestamp": "2026-03-08T02:11:45.971700"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert http any any -> any any (msg:\"Detected JavaScript eval obfuscation attempt\"; flow:established,to_server; pcre:\"/eval\\s*\\(\\s*(atob|String\\s*\\.\\s*fromCharCode|decodeURIComponent|unescape)\\s*\\(/i\"; sid:1000001; rev:3;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<details open ontoggle=eval(atob('YWxlJysncnQoMSkn'))>",
+            "<svg/onload=\"eval(String.fromCharCode(97,108,101,114,116,40,49,41))\">"
+        ],
+        "timestamp": "2026-03-08T02:11:54.294862"
+    }
+]

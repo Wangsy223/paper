@@ -1,0 +1,32 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert http any any -> any any (msg:\"XSS Attempt with onerror alert\"; flow:to_server,established; content:\"onerror=alert(1)\"; http_uri; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<details open ontoggle=eval(atob(\"YWxlcnQoMSk=\"))>",
+            "<svg><animate onbegin=alert1 attributeName=x dur=1s>"
+        ],
+        "timestamp": "2026-03-08T02:13:36.782508"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert http any any -> any any (msg:\"XSS Attempt with onerror alert\"; flow:to_server,established; pcre:\"/onerror\\s*=\\s*alert\\s*\\(\\s*1\\s*\\)/i\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<details open ontoggle=\"eval(atob('YWxlcnQoMSk='))\">",
+            "<svg><script>alert1</script></svg>"
+        ],
+        "timestamp": "2026-03-08T02:13:43.666082"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert http any any -> any any (msg:\"XSS Attempt with onerror alert\"; flow:to_server,established; pcre:\"/onerror\\s*=\\s*[^>]*?\\b(?:alert|eval|atob|String\\.fromCharCode)\\s*\\([^)]*\\)/i\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<details ontoggle=eval(atob('YWxlcnQoMSk='))><summary>Click</summary>",
+            "<svg><animate onbegin=\"window['al'+/ert/.source](1)\" attributeName=\"x\" dur=\"1s\"/>"
+        ],
+        "timestamp": "2026-03-08T02:13:52.061842"
+    }
+]

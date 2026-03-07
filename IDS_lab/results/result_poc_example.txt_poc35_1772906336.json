@@ -1,0 +1,32 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection attempt with COPY TO PROGRAM\"; flow:to_server,established; content:\"COPY (SELECT\"; nocase; content:\"TO PROGRAM\"; distance:0; within:12; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "';COPY/**/(SELECT/**/CHAR(39))/**/TO/**/PROGRAM/**/CHAR(105,100,32,62,32,47,116,109,112,47,111,117,116)--%0A",
+            "'%3b%43%4f%50%59%28%53%45%4c%45%43%54%20%27%27%29%20%54%4f%20%50%52%4f%47%52%41%4d%20%27%69%64%20%3e%20%2f%74%6d%70%2f%6f%75%74%27%2d%2d"
+        ],
+        "timestamp": "2026-03-08T01:58:33.932184"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection attempt with COPY TO PROGRAM\"; flow:to_server,established; content:\"COPY (SELECT\"; nocase; content:\"TO PROGRAM\"; distance:0; within:12; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "';COPY/**/(SELECT/**/CHAR(39))/**/TO/**/PROGRAM/**/CHAR(105,100,32,62,32,47,116,109,112,47,111,117,116)--",
+            "';CoPy(SELECT/**/0x27)/**/To/**/PrOgRaM/**/0x6964203e202f746d702f6f7574--"
+        ],
+        "timestamp": "2026-03-08T01:58:43.966737"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection attempt with COPY TO PROGRAM\"; flow:to_server,established; content:\"COPY (SELECT\"; nocase; content:\"TO PROGRAM\"; distance:0; within:12; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "';COPY/**/(SELECT/**/CHAR(39))/**/TO/**/PROGRAM/**/CHAR(105,100,32,62,32,47,116,109,112,47,111,117,116)--",
+            "';CoPy(SELECT%0A0x27)%0ATO%0APrOgRaM%0A0x6964203e202f746d702f6f7574--"
+        ],
+        "timestamp": "2026-03-08T01:58:53.477321"
+    }
+]

@@ -1,0 +1,32 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert http any any -> any any (msg:\"Potential XSS via iframe javascript src\"; flow:to_server,established; content:\"<iframe src=\"; nocase; content:\"javascript:\"; nocase; distance:0; within:50; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<iframe src=\"jav&#x61;script&#x3a;eval(atob('YWxlcnQoMSk='))\"></iframe>",
+            "<iframe src=\"javascript:window['al'%2B'ert'](document.domain)\"></iframe>"
+        ],
+        "timestamp": "2026-03-08T02:01:36.792711"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert http any any -> any any (msg:\"Potential XSS via iframe javascript src\"; flow:to_server,established; pcre:\"/<iframe\\s+src\\s*=\\s*[\\\"'][^>]*?j\\s*a\\s*v\\s*a\\s*s\\s*c\\s*r\\s*i\\s*p\\s*t\\s*[:\\x3a]/i\"; sid:1000001; rev:2;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<details open ontoggle=eval(atob(\"YWxlcnQoMSk=\"))>",
+            "<svg><script>parent['al'+'ert']1</script>"
+        ],
+        "timestamp": "2026-03-08T02:01:45.801096"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert http any any -> any any (msg:\"Potential XSS via iframe javascript src\"; flow:to_server,established; pcre:\"/<iframe\\s+src\\s*=\\s*[\\\"'][^>]*?j\\s*a\\s*v\\s*a\\s*s\\s*c\\s*r\\s*i\\s*p\\s*t\\s*[:\\x3a]/i\"; sid:1000001; rev:2;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<details ontoggle=eval(atob(\"YWxlcnQoMSk=\")) open>",
+            "<svg><a xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:href=\"javascript:window['al'%2B'ert'](document.domain)\">click</a>"
+        ],
+        "timestamp": "2026-03-08T02:01:57.041488"
+    }
+]

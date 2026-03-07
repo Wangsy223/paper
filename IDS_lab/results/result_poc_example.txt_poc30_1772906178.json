@@ -1,0 +1,32 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert http any any -> any any (msg:\"SQL Injection Attempt - UNION SELECT NULL\"; flow:established,to_server; content:\"%2527%2520UNION%2520SELECT%2520NULL--\"; http_uri; fast_pattern; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "%2527%250A%2555%254e%2549%254f%254e%250A%2553%2545%254c%2545%2543%2554%250A%254e%2555%254c%254c--",
+            "%2527%2509%2555%254e%2569%254f%254e%2509%2553%2545%254c%2545%2543%2554%2509%254e%2555%254c%254c%2529--"
+        ],
+        "timestamp": "2026-03-08T01:55:32.425797"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert http any any -> any any (msg:\"SQL Injection Attempt - UNION SELECT NULL\"; flow:established,to_server; content:\"%2527%2520UNION%2520SELECT%2520NULL--\"; http_uri; fast_pattern; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "%2527%250A%2555%254e%2549%254f%254e%250a%2553%2545%254c%2545%2543%2554%250a%254e%2555%254c%254c--",
+            "%2527%2509%2555%254e%2549%254f%254e%2509%2553%2545%254c%2545%2543%2554%2509%254e%2555%254c%254c%2520%252d%252d"
+        ],
+        "timestamp": "2026-03-08T01:55:48.231254"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert http any any -> any any (msg:\"SQL Injection Attempt - UNION SELECT NULL\"; flow:established,to_server; pcre:\"/(?:%2527|%27|')(?:\\s|%20|%0a|%0d)*(?:%2555|%55|U)(?:%254e|%4e|N)(?:%2549|%49|I)(?:%254f|%4f|O)(?:%254e|%4e|N)(?:\\s|%20|%0a|%0d)*(?:%2553|%53|S)(?:%2545|%45|E)(?:%254c|%4c|L)(?:%2545|%45|E)(?:%2543|%43|C)(?:%2554|%54|T)(?:\\s|%20|%0a|%0d)*(?:%254e|%4e|N)(?:%2555|%55|U)(?:%254c|%4c|L)(?:%254c|%4c|L)--/i\"; sid:1000001; rev:2;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "%2527%250A%2555%254e%2549%254f%254e%250A%2553%2545%254c%2545%2543%2554%250A%254e%2555%254c%254c%252d%252d",
+            "%2527%2509%2555%254e%2569%254f%254e%252f%252a%252a%252f%2553%2545%254c%2545%2543%2554%252f%252a%252a%252f%254e%2555%254c%254c%252d%252d"
+        ],
+        "timestamp": "2026-03-08T01:56:05.417423"
+    }
+]

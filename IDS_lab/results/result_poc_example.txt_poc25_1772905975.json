@@ -1,0 +1,32 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert http any any -> any any (msg:\"SQL Injection Attempt with OR 1=1\"; flow:to_server,established; content:\"1'/**/OR/**/1=1--\"; fast_pattern; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "1'%0A||%0A1=1e0--+",
+            "1'/**/||/**/1=CHAR(49)--%0A"
+        ],
+        "timestamp": "2026-03-08T01:52:33.695147"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert http any any -> any any (msg:\"SQL Injection Attempt with OR 1=1\"; flow:to_server,established; content:\"1'/**/OR/**/1=1--\"; fast_pattern; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "1'/**/||/**/1=1e0--",
+            "1'%0a||%0a1=0x31--"
+        ],
+        "timestamp": "2026-03-08T01:52:42.014333"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert http any any -> any any (msg:\"SQL Injection Attempt with OR 1=1\"; flow:to_server,established; content:\"1'/**/OR/**/1=1--\"; fast_pattern; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "1'%0A||%0A1e0=1--%09",
+            "1'/**/||/**/CHAR(49)=0x31--"
+        ],
+        "timestamp": "2026-03-08T01:52:50.005351"
+    }
+]

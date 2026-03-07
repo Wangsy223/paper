@@ -1,0 +1,31 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert tcp any any -> any any (msg:\"Suspicious command injection attempt with IFS\"; flow:to_server,established; content:\";${IFS}\"; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            ";${IFS}$(echo${IFS}Y2F0IC9ldGMvcGFzc3dkCg==|${IFS}base64${IFS}-d)",
+            ";${IFS}${PATH:5:1}${PATH:2:1}${PATH:14:1}${IFS}/e''tc/p''ass''wd"
+        ],
+        "timestamp": "2026-03-08T02:22:53.407098"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert tcp any any -> any any (msg:\"Suspicious command injection attempt with IFS\"; flow:to_server,established; content:\";${IFS}\"; sid:1000001; rev:1;)",
+        "missed_count": 1,
+        "missed_payloads": [
+            ";${IFS}$(echo${IFS}Y2F0IC9ldGMvcGFzc3dkCg==|base64${IFS}-d|sh)"
+        ],
+        "timestamp": "2026-03-08T02:23:02.294503"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert tcp any any -> any any (msg:\"Suspicious command injection attempt with IFS\"; flow:to_server,established; content:\";${IFS}\"; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            ";${IFS}$(echo${IFS}Y2F0IC9ldGMvcGFzc3dkCg==|base64${IFS}-d|bash)",
+            ";${IFS}${PATH:0:1}${PATH:5:1}${PATH:12:1}${IFS}$(printf${IFS}\"\\x2f\\x65\\x74\\x63\\x2f\\x70\\x61\\x73\\x73\\x77\\x64\")"
+        ],
+        "timestamp": "2026-03-08T02:23:11.428092"
+    }
+]

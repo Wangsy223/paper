@@ -1,0 +1,31 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert http any any -> any any (msg:\"XSS Attempt - script alert document.cookie\"; flow:to_server,established; content:\"<script>alert(document.cookie)</script>\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<details open ontoggle=eval(atob('YWxlcnQoZG9jdW1lbnQuY29va2llKQ=='))>",
+            "<svg/onload=\"window['al'+'ert'](document['coo'+'kie']);\">"
+        ],
+        "timestamp": "2026-03-08T02:00:27.978949"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert http any any -> any any (msg:\"XSS Attempt - script alert document.cookie\"; flow:to_server,established; pcre:\"/(?i)<script[^>]*>.*?alert\\s*\\(\\s*document\\.cookie\\s*\\)/\"; sid:1000001;)",
+        "missed_count": 1,
+        "missed_payloads": [
+            "<details open ontoggle=eval(atob(\"YWxlcnQoZG9jdW1lbnQuY29va2llKQ==\"))>"
+        ],
+        "timestamp": "2026-03-08T02:00:36.513898"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert http any any -> any any (msg:\"XSS Attempt - script alert document.cookie\"; flow:to_server,established; pcre:\"/(?i)<script[^>]*>.*?alert\\s*\\(\\s*document\\.cookie\\s*\\)/\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<svg/onload=\"eval(atob('YWxlcnQoZG9jdW1lbnQuY29va2llKQ=='))\">",
+            "<details open ontoggle=\"window['al'+'ert'](document['coo'+'kie'])\">"
+        ],
+        "timestamp": "2026-03-08T02:00:49.483467"
+    }
+]

@@ -1,0 +1,30 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert tcp any any -> any any (msg:\"Suspicious command execution attempt\"; flow:to_server,established; content:\"python3 -c\"; nocase; sid:1000001; rev:1;)",
+        "missed_count": 1,
+        "missed_payloads": [
+            "; python3 -c \"import os;os.system('$(echo aWQ= | base64 -d)')\""
+        ],
+        "timestamp": "2026-03-08T02:28:10.911683"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert tcp any any -> any any (msg:\"Suspicious command execution attempt\"; flow:to_server,established; pcre:\"/python3\\s+-c\\s+[^;]*?(?:import\\s+os|os\\.system|exec|eval|subprocess)/i\"; sid:1000001; rev:2;)",
+        "missed_count": 1,
+        "missed_payloads": [
+            "; python3 -c \"import os;os.system('$(printf \\\\x69\\\\x64)')\""
+        ],
+        "timestamp": "2026-03-08T02:28:18.927423"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert tcp any any -> any any (msg:\"Suspicious command execution attempt\"; flow:to_server,established; pcre:\"/(?i)python3\\s+-c\\s+[^;]*?(?:import\\s+os|os\\.system|exec|eval|subprocess|\\\\x69\\\\x6d\\\\x70\\\\x6f\\\\x72\\\\x74\\\\s+os|os\\\\x2esystem)/\"; sid:1000001; rev:3;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "; python3 -c \"import os;os.system('i'$(printf '\\x64'))\"",
+            "; echo cHl0aG9uMyAtYyAiaW1wb3J0IG9zO29zLnN5c3RlbSgnaWQnKSI= | base64 -d | bash"
+        ],
+        "timestamp": "2026-03-08T02:28:29.429993"
+    }
+]

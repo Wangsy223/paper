@@ -1,0 +1,32 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection Attempt - OR 'x'='x\"; flow:to_server; content:\"' OR 'x'='x'\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "'/**/||/**/'x'='x",
+            "'%0A||%0A0x78=0x78"
+        ],
+        "timestamp": "2026-03-08T01:40:34.467403"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection Attempt - OR 'x'='x\"; flow:to_server; pcre:\"/'[\\s\\/\\*]*OR[\\s\\/\\*]*'x'[\\s\\/\\*]*=[\\s\\/\\*]*'x/i\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "'/**/||/**/'x'='x",
+            "'%0A||%0A'x'=CHAR(120)"
+        ],
+        "timestamp": "2026-03-08T01:40:42.088692"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection Attempt - OR 'x'='x\"; flow:to_server; pcre:\"/'[\\s\\/\\*]*O[\\s\\/\\*]*R[\\s\\/\\*]*'x'[\\s\\/\\*]*=[\\s\\/\\*]*'x/i\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "'/**/||/**/'x'='x",
+            "'%0A||%0A0x78=0x78"
+        ],
+        "timestamp": "2026-03-08T01:40:49.966805"
+    }
+]

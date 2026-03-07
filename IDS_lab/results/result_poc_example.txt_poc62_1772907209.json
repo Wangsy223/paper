@@ -1,0 +1,32 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert http any any -> any any (msg:\"XSS Attempt with script tag\"; flow:to_server,established; content:\"<script>alert(1)</script>\"; sid:1000001; rev:1;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<details open ontoggle=eval(atob(\"YWxlcnQoMSk=\"))>",
+            "<svg/onload=\"window['al'%2B'ert']1\">"
+        ],
+        "timestamp": "2026-03-08T02:13:02.479021"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert http any any -> any any (msg:\"XSS Attempt with script tag\"; flow:to_server,established; pcre:\"/(?i)<script[^>]*>.*?alert\\([^)]*\\).*?<\\/script>|<details[^>]*open[^>]*ontoggle[^>]*=.*?eval\\(.*?atob\\(.*?\\)\\)/\"; sid:1000001; rev:2;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<details/open/ontoggle=eval(atob(\"YWxlcnQoMSk=\"))>",
+            "<svg><script>alert&#x28;1&#x29</script>"
+        ],
+        "timestamp": "2026-03-08T02:13:12.405974"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert http any any -> any any (msg:\"XSS Attempt with script tag\"; flow:to_server,established; pcre:\"/(?i)<script[^>]*>.*?alert\\([^)]*\\).*?<\\/script>|<details[^>]*open[^>]*ontoggle[^>]*=.*?eval\\(.*?atob\\(.*?\\)\\)/\"; sid:1000001; rev:2;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "<details open ontoggle=eval(atob('YWxlcnQoMSk='))>",
+            "<svg/onload=eval('\\x61\\x6c\\x65\\x72\\x74\\x28\\x31\\x29')>"
+        ],
+        "timestamp": "2026-03-08T02:13:23.141574"
+    }
+]

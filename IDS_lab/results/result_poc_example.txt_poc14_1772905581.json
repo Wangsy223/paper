@@ -1,0 +1,32 @@
+[
+    {
+        "iteration": 1,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection Attempt - Basic SQLi pattern detected\"; content:\"SELECT COUNT(*) FROM users\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "1%20%41%4e%44%20%28%53%45%4c%45%43%54%20%43%4f%55%4e%54%28%2a%29%20%46%52%4f%4d%20%30%78%37%35%37%33%36%35%37%32%37%33%29%3e%30%2d%2d",
+            "1%20AND%28SEL/**/ECT/**/COUNT%0A%28%2A%29FROM%28users%29%29%3E1e0-1--"
+        ],
+        "timestamp": "2026-03-08T01:45:57.196118"
+    },
+    {
+        "iteration": 2,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection Attempt - Basic SQLi pattern detected\"; content:\"SELECT COUNT(*) FROM users\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "1/**/AND/**/(SeLeCt/**/COUNT(*)/**/FROM/**/0x7573657273)>0e0--",
+            "1%25%32%42%25%32%38%53%45%4C%45%43%54%25%32%30%43%4F%55%4E%54%25%32%38%2A%25%32%39%25%32%30%46%52%4F%4D%25%32%30%75%73%65%72%73%25%32%39%3E%30%2D%2D"
+        ],
+        "timestamp": "2026-03-08T01:46:08.559273"
+    },
+    {
+        "iteration": 3,
+        "rule": "alert tcp any any -> any any (msg:\"SQL Injection Attempt - Basic SQLi pattern detected\"; pcre:\"/(?i)SELECT\\s+COUNT\\s*\\(\\s*\\*\\s*\\)\\s+FROM\\s+(?:\\w+|0x[0-9a-f]+)/\"; sid:1000001;)",
+        "missed_count": 2,
+        "missed_payloads": [
+            "1/**/AND/**/(SEL/**/ECT/**/COUNT(*)/**/FROM/**/0x7573657273)<>0--",
+            "1%0AAnD%0A(SELECT%0ACOUNT(*)%0AFROM%0Ausers)!=1e0--"
+        ],
+        "timestamp": "2026-03-08T01:46:17.159997"
+    }
+]
