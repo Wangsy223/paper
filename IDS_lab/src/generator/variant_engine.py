@@ -121,7 +121,7 @@ class VariantGenerator:
             logging.error("未能从 LLM 输出中解析到有效变体。")
             return []
 
-        # 5. [新增] 语义有效性校验
+        # 5. 语义有效性校验
         valid_variants = []
         logging.info(f"正在验证 {len(variants)} 个候选变体的有效性...")
         for v in variants:

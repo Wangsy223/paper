@@ -1,0 +1,62 @@
+{
+    "basics": {
+        "description": "Fundamental structure of a Suricata rule.",
+        "content": "Format: action protocol source_ip source_port direction dest_ip dest_port (options)\n- Action: defaults to 'alert'.\n- Protocol: tcp, udp, icmp, ip, http, tls, etc.\n- Direction: '->' (unidirectional) is most common.\n- IP/Port: use 'any' or variables like '$HOME_NET'.\nExample: alert tcp $EXTERNAL_NET any -> $HTTP_SERVERS $HTTP_PORTS (msg:\"...\"; ...)"
+    },
+    "meta_keywords": [
+        {
+            "keyword": "msg",
+            "usage": "msg:\"<message text>\";",
+            "desc": "Gives more information about the signature and the possible alert."
+        },
+        {
+            "keyword": "sid",
+            "usage": "sid:<id>;",
+            "desc": "Signature ID. Must be unique."
+        },
+        {
+            "keyword": "rev",
+            "usage": "rev:<revision>;",
+            "desc": "Revision number. Increment this when updating a rule."
+        },
+        {
+            "keyword": "classtype",
+            "usage": "classtype:<class>;",
+            "desc": "Categorization of the attack (e.g., web-application-attack)."
+        }
+    ],
+    "payload_keywords": [
+        {
+            "keyword": "content",
+            "usage": "content:\"<pattern>\";",
+            "desc": "Match on specific bytes. Modifiers: nocase, offset, depth, distance, within."
+        },
+        {
+            "keyword": "pcre",
+            "usage": "pcre:\"/<regex>/<opts>\";",
+            "desc": "Perl Compatible Regular Expressions. Crucial for complex attacks. Options: 'i' (case-insensitive), 'U' (ungreedy)."
+        }
+    ],
+    "http_keywords": [
+        {
+            "keyword": "http.uri",
+            "usage": "content:\"/admin\"; http_uri;",
+            "desc": "Inspects the URI buffer. Use this for SQLi/XSS in URL."
+        },
+        {
+            "keyword": "http.method",
+            "usage": "content:\"POST\"; http_method;",
+            "desc": "Inspects the HTTP method buffer."
+        },
+        {
+            "keyword": "http.request_body",
+            "usage": "content:\"password\"; http_request_body;",
+            "desc": "Inspects the HTTP request body. Essential for POST attacks."
+        },
+        {
+            "keyword": "http.user_agent",
+            "usage": "content:\"Mozilla\"; http_user_agent;",
+            "desc": "Inspects the User-Agent header."
+        }
+    ]
+}
