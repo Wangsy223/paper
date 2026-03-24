@@ -68,6 +68,25 @@ class VariantGenerator:
             context += f"{i+1}. {tech['name']}: {tech['logic']}。示例: `{tech['example']}`\n"
         return context
 
+     def _verify_variant(self, original_poc: str, variant: str) -> bool:
+        """
+        [校验层] 利用 LLM 验证生成的变体是否保留了攻击语义
+        """
+        system_p = "你是一名安全验证专家，负责判断攻击载荷的有效性。"
+        user_p = (
+            f"原始攻击 Payload: `{original_poc}`\n"
+            f"生成的变体 Payload: `{variant}`\n\n"
+            "请判断：生成的变体在经过解码或去混淆后，是否在逻辑上与原始 Payload 等价，且保留了恶意攻击意图？\n"
+            "如果有效，请回答 'VALID'。\n"
+            "如果无效（如语法错误、关键逻辑丢失），请回答 'INVALID'。\n"
+            "只输出结论，不要解释。"
+        )
+        try:
+            result = self.llm.ask(system_p, user_p)
+            return "VALID" in result.strip().upper()
+        except Exception:
+            return False
+
     def generate_variants(self, poc: str, count: int = 3) -> List[str]:
         """
         [核心生成层] 整合分类、检索与生成逻辑
@@ -100,7 +119,19 @@ class VariantGenerator:
         
         if not variants:
             logging.error("未能从 LLM 输出中解析到有效变体。")
-        return variants
+            return []
+
+        # 5. [新增] 语义有效性校验
+        valid_variants = []
+        logging.info(f"正在验证 {len(variants)} 个候选变体的有效性...")
+        for v in variants:
+            if self._verify_variant(poc, v):
+                valid_variants.append(v)
+            else:
+                logging.warning(f"丢弃无效变体: {v[:50]}...")
+        
+        logging.info(f"最终保留 {len(valid_variants)}/{len(variants)} 个有效变体")
+        return valid_variants
 
     def _parse_output(self, text: str) -> List[str]:
         """解析并提取 VARIANT 标签内容"""
